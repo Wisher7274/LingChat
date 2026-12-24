@@ -5,12 +5,6 @@ export const WINDOW_WIDTH_BASE = 264;
 
 export const AVATAR_BAND_BASE = 210;
 
-// 输入带高：装得下 2 行输入框且底部不留空（输入行靠下对齐，余量落在头像侧）
-export const CHAT_BASE_H = 64;
-
-// 输入行距窗口底边的呼吸量（给发送键光晕留地方，不参与气泡定位）
-export const CHAT_BASE_PB = 6;
-
 // ─── 频谱圆环（桌宠头像外圈）─────────────────────────────
 // 圆环要画在头像圆框外侧，但框外原本只有左右各 27 的呼吸边，上方与窗口顶边齐平、一点余量都没有。
 // 因此在窗口顶部加一段留白专供圆环，头像尺寸与外观不变。
@@ -35,27 +29,11 @@ const PET_SPECTRUM_OUTER_BASE =
 // 画布边长：最外缘再各留 3px 余量，居中后 x∈[1,263]、y∈[0,262]，都在窗口内
 export const PET_SPECTRUM_CANVAS_BASE = 2 * (PET_SPECTRUM_OUTER_BASE + 3);
 
-// 宠物窗高 = 顶部频谱留白 + 头像带 + 输入带
-// （顶边不再是头像顶边，气泡定位要按留白补偿，见 pet.rs 的 place_bubble）
-export const PET_WINDOW_H_BASE = PET_SPECTRUM_TOP_PAD_BASE + AVATAR_BAND_BASE + CHAT_BASE_H;
+// 空闲态窗高 = 顶部频谱留白 + 头像带；对话/输入带按内容自适应追加（pet.rs 的 PET_IDLE_H 同步）
+export const PET_IDLE_H_BASE = PET_SPECTRUM_TOP_PAD_BASE + AVATAR_BAND_BASE;
 
-// 气泡与宠物头顶的间隙
-export const BUBBLE_GAP_BASE = 8;
-
-// 气泡带：above 模式下留给气泡的整块高度
-export const BAND_BASE = 278;
-
-// 长尾伸出气泡盒底边的距离（气泡窗底部须预留，否则尾巴被裁）
-export const TAIL_OVERHANG_BASE = 10;
-
-// 气泡窗高 = 气泡带 + 长尾 + 间隙
-export const BUBBLE_WINDOW_H_BASE = BAND_BASE + TAIL_OVERHANG_BASE + BUBBLE_GAP_BASE;
-
-// 气泡宽度 = 窗口宽 × 该比例（两侧留给圆角与投影）
-export const DIALOG_WIDTH_RATIO = 0.88;
-
-// 通知条高度上限（钉在气泡带顶端，不影响气泡位置）
+// 通知条高度上限（钉在对话框下方，不影响窗口高度预算）
 export const NOTIFICATION_MAX_BASE = 72;
 
-// 气泡正文可达高度（超出在盒内滚动）
+// 对话框正文可达高度兜底（工作区余量不足时按实际余量收紧，超出在盒内滚动）
 export const DIALOG_MAX_BASE = 190;
