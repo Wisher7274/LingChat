@@ -1,4 +1,4 @@
-// 桌宠几何预算（CSS px，进桌宠模式整体乘 pet.scale）；窗口尺寸必须与 src-tauri/src/api/pet.rs 同步
+// 桌宠几何预算（CSS px，进桌宠模式整体乘 pet.scale）；窗口尺寸必须与 crates/ling-chat-main/src/api/pet.rs 同步
 
 // 两窗共用宽度：头像圆框 210 + 两侧各 27 的呼吸边（两窗同宽，视觉上是一个整体）
 export const WINDOW_WIDTH_BASE = 264;
@@ -29,11 +29,24 @@ const PET_SPECTRUM_OUTER_BASE =
 // 画布边长：最外缘再各留 3px 余量，居中后 x∈[1,263]、y∈[0,262]，都在窗口内
 export const PET_SPECTRUM_CANVAS_BASE = 2 * (PET_SPECTRUM_OUTER_BASE + 3);
 
-// 空闲态窗高 = 顶部频谱留白 + 头像带；对话/输入带按内容自适应追加（pet.rs 的 PET_IDLE_H 同步）
-export const PET_IDLE_H_BASE = PET_SPECTRUM_TOP_PAD_BASE + AVATAR_BAND_BASE;
-
-// 通知条高度上限（钉在对话框下方，不影响窗口高度预算）
+// 通知条高度上限（钉在对话框下方，超出按实际内容收缩）
 export const NOTIFICATION_MAX_BASE = 72;
+
+// ─── 对话/输入带 ─────────────────────────────
+// 内容盒左右内缩：盒宽 = 264 - 2 * 27 = 210，与头像圆框直径对齐
+export const CHAT_INSET_BASE = 27;
+// 内容盒圆角
+export const CHAT_RADIUS_BASE = 16;
+// 内容盒最小高度：输入态实测内容高约 76，留出呼吸又不空
+export const CHAT_BOX_MIN_H_BASE = 82;
+// 内容盒与头像带之间的间隙
+export const CHAT_BAND_GAP_BASE = 6;
+// 输入带预留高度：空闲态窗口常驻这一段，鼠标悬停在桌宠下方即可召唤输入框。
+// 间隙 + 盒最小高，保证输入盒出现时窗口高度不变
+export const CHAT_BAND_MIN_H_BASE = CHAT_BOX_MIN_H_BASE + CHAT_BAND_GAP_BASE;
+
+// 空闲态窗高 = 顶部频谱留白 + 头像带 + 输入带预留（pet.rs 的 PET_IDLE_H 同步）
+export const PET_IDLE_H_BASE = PET_SPECTRUM_TOP_PAD_BASE + AVATAR_BAND_BASE + CHAT_BAND_MIN_H_BASE;
 
 // 对话框正文可达高度兜底（工作区余量不足时按实际余量收紧，超出在盒内滚动）
 export const DIALOG_MAX_BASE = 190;

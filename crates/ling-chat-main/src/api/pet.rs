@@ -251,9 +251,13 @@ const PET_TOP_PAD: f64 = 26.0;
 /// 头像带高度，与前端 components/pet/constants.ts 的 AVATAR_BAND_BASE 同步
 #[cfg(desktop)]
 const AVATAR_BAND: f64 = 210.0;
-/// 空闲态窗高 = 顶部留白 + 头像带（对话/输入带按内容自适应追加）
+/// 输入带预留高度，与前端 CHAT_BAND_MIN_H_BASE 同步。空闲态常驻这一段，
+/// 让鼠标在桌宠下方悬停也能召唤输入框
 #[cfg(desktop)]
-const PET_IDLE_H: f64 = PET_TOP_PAD + AVATAR_BAND;
+const PET_CHAT_BAND: f64 = 88.0;
+/// 空闲态窗高 = 顶部留白 + 头像带 + 输入带预留（台词超出预留带的部分按内容追加）
+#[cfg(desktop)]
+const PET_IDLE_H: f64 = PET_TOP_PAD + AVATAR_BAND + PET_CHAT_BAND;
 
 /// 设置副窗基准尺寸（逻辑像素），随桌宠缩放整体等比缩放
 #[cfg(desktop)]

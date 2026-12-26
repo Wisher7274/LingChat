@@ -1,94 +1,90 @@
 <template>
   <div
-    v-show="visible"
-    class="flex w-full flex-col items-center px-2"
-    :style="{ '--pet-ui-scale': scale }"
+    class="flex w-full flex-col items-center"
+    :style="{
+      '--pet-ui-scale': scale,
+      paddingLeft: px(CHAT_INSET),
+      paddingRight: px(CHAT_INSET),
+    }"
   >
-    <!-- 对话/输入共用容器：说话态上栏角色铭牌+下栏台词，输入态上栏 USER+下栏输入。
-         背景浅蓝重毛玻璃、边缘羽化，无硬边框；最小高度为头像圆框的一半 -->
-    <div
-      class="relative flex w-full flex-col overflow-hidden"
-      :class="[speaking ? 'cursor-pointer' : '', animClass]"
-      :style="{ minHeight: px(BOX_MIN_H), borderRadius: px(14) }"
-      @click="speaking && emit('advance')"
-    >
-      <div class="pet-chat-bg absolute inset-0" :style="{ borderRadius: px(14) }"></div>
+    <!-- 对话/输入共用容器：上栏「名字 | 称号 | 情绪」，下栏台词或输入框。
+         深蓝墨色实底压住桌面背景，内描边与顶部高光做玻璃厚度 -->
+    <Transition name="chat-box">
+      <div
+        v-show="visible"
+        ref="boxEl"
+        class="pet-chat-box relative flex w-full flex-col overflow-hidden"
+        :class="speaking ? 'cursor-pointer' : ''"
+        :style="{
+          minHeight: px(BOX_MIN_H),
+          marginTop: px(BOX_GAP),
+          borderRadius: px(BOX_RADIUS),
+        }"
+        @click="speaking && emit('advance')"
+      >
+        <div class="pet-chat-bg absolute inset-0" :style="{ borderRadius: px(BOX_RADIUS) }"></div>
 
-      <div class="relative flex flex-1 flex-col">
-        <!-- 上栏：名字 | 称号 | 情绪（说话） / USER | 玩家名（输入），细实线分隔 -->
-        <div
-          class="flex items-center gap-[calc(6px*var(--pet-ui-scale,1))] px-[calc(12px*var(--pet-ui-scale,1))] pt-[calc(7px*var(--pet-ui-scale,1))] pb-[calc(5px*var(--pet-ui-scale,1))]"
-        >
-          <template v-if="speaking">
-            <span
-              class="truncate text-[calc(13px*var(--pet-ui-scale,1))] font-bold text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.5)]"
-              >{{ title }}</span
-            >
-            <span v-if="subtitle" class="h-[0.9em] w-px shrink-0 bg-white/20"></span>
+        <div class="relative flex flex-1 flex-col">
+          <!-- 上栏：说话态是台词的说话人；输入态主窗口已把身份切成玩家 -->
+          <div
+            class="flex items-center gap-[calc(6px*var(--pet-ui-scale,1))] px-[calc(13px*var(--pet-ui-scale,1))] pt-[calc(9px*var(--pet-ui-scale,1))] pb-[calc(6px*var(--pet-ui-scale,1))]"
+          >
+            <span class="truncate text-[calc(13px*var(--pet-ui-scale,1))] font-medium text-white">{{
+              displayName
+            }}</span>
+            <span v-if="subtitle" class="h-[0.9em] w-px shrink-0 bg-white/15"></span>
             <span
               v-if="subtitle"
-              class="truncate text-[calc(11px*var(--pet-ui-scale,1))] font-bold text-[#6eb4ff] [text-shadow:0_1px_4px_rgba(0,0,0,0.5)]"
+              class="truncate text-[calc(11px*var(--pet-ui-scale,1))] font-medium text-[#7cc0ff]"
               >{{ subtitle }}</span
             >
-            <span v-if="emotion" class="h-[0.9em] w-px shrink-0 bg-white/20"></span>
+            <span v-if="emotion" class="h-[0.9em] w-px shrink-0 bg-white/15"></span>
             <span
               v-if="emotion"
-              class="truncate text-[calc(11px*var(--pet-ui-scale,1))] font-bold text-[#ff77dd] [text-shadow:0_1px_4px_rgba(0,0,0,0.5)]"
+              class="truncate text-[calc(11px*var(--pet-ui-scale,1))] font-medium text-[#ff8ce0]"
               >{{ emotion }}</span
             >
-          </template>
-          <template v-else>
-            <span
-              class="text-[calc(12px*var(--pet-ui-scale,1))] font-bold text-white [text-shadow:0_1px_4px_rgba(0,0,0,0.5)]"
-              >USER</span
-            >
-            <span v-if="playerName" class="h-[0.9em] w-px shrink-0 bg-white/20"></span>
-            <span
-              v-if="playerName"
-              class="truncate text-[calc(11px*var(--pet-ui-scale,1))] font-bold text-[#6eb4ff] [text-shadow:0_1px_4px_rgba(0,0,0,0.5)]"
-              >{{ playerName }}</span
-            >
-          </template>
-        </div>
-        <div class="mx-[calc(10px*var(--pet-ui-scale,1))] h-px shrink-0 bg-white/15"></div>
+          </div>
+          <div class="mx-[calc(13px*var(--pet-ui-scale,1))] h-px shrink-0 bg-white/10"></div>
 
-        <!-- 下栏：台词打字机 / 输入框，发送键钉右下角（说话时隐藏） -->
-        <div
-          class="relative flex-1 px-[calc(12px*var(--pet-ui-scale,1))] pt-[calc(6px*var(--pet-ui-scale,1))] pb-[calc(8px*var(--pet-ui-scale,1))]"
-        >
+          <!-- 下栏：台词打字机 / 输入框，发送键贴右下角（说话时隐藏） -->
           <div
-            v-show="speaking"
-            ref="textRef"
-            class="dialog-text-lock pet-dialog-scroll overflow-y-auto text-[calc(15px*var(--pet-ui-scale,1))] leading-snug font-bold break-all whitespace-pre-line text-white [text-shadow:0_0_3px_rgba(0,0,0,0.9),0_1px_4px_rgba(0,0,0,0.5)]"
-            :style="{ maxHeight: `${maxHeight}px` }"
-          ></div>
-          <textarea
-            v-show="!speaking"
-            ref="textareaRef"
-            v-model="messageText"
-            rows="1"
-            :placeholder="placeholderText"
-            :readonly="!isInputEnabled"
-            class="w-full resize-none border-none bg-transparent pr-[calc(30px*var(--pet-ui-scale,1))] leading-snug font-bold text-white outline-none placeholder:text-white/50 placeholder:shadow-none [&::-webkit-scrollbar]:hidden"
-            :style="{ fontSize: 'calc(15px * var(--pet-ui-scale, 1))', maxHeight: '3.9em' }"
-            @keydown.enter.exact.prevent="send"
-            @compositionstart="isComposing = true"
-            @compositionend="isComposing = false"
-          ></textarea>
-          <button
-            v-if="!speaking"
-            type="button"
-            class="absolute right-[calc(8px*var(--pet-ui-scale,1))] bottom-[calc(6px*var(--pet-ui-scale,1))] flex size-[calc(28px*var(--pet-ui-scale,1))] cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-white/85 transition-colors hover:bg-white/10 disabled:cursor-default disabled:opacity-35"
-            :title="isSending ? t('game.dialog.stop') : undefined"
-            :disabled="!isInputEnabled && !isSending"
-            @click.stop="isSending ? stop() : send()"
+            class="relative flex-1 px-[calc(13px*var(--pet-ui-scale,1))] pt-[calc(8px*var(--pet-ui-scale,1))] pb-[calc(10px*var(--pet-ui-scale,1))]"
           >
-            <Square v-if="isSending" :size="13" fill="currentColor" />
-            <SendHorizontal v-else :size="16" />
-          </button>
+            <div
+              v-show="speaking"
+              ref="textRef"
+              class="dialog-text-lock pet-dialog-scroll overflow-y-auto text-[calc(15px*var(--pet-ui-scale,1))] leading-[1.55] font-normal break-all whitespace-pre-line text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.5)]"
+              :style="{ maxHeight: `${maxHeight}px` }"
+            ></div>
+            <textarea
+              v-show="!speaking"
+              ref="textareaRef"
+              v-model="messageText"
+              rows="1"
+              :placeholder="placeholderText"
+              :readonly="!isInputEnabled"
+              class="w-full resize-none border-none bg-transparent pr-[calc(40px*var(--pet-ui-scale,1))] leading-[1.55] font-normal text-white outline-none placeholder:text-white/45 placeholder:shadow-none [&::-webkit-scrollbar]:hidden"
+              :style="{ fontSize: 'calc(15px * var(--pet-ui-scale, 1))', maxHeight: '3.4em' }"
+              @keydown.enter.exact.prevent="send"
+              @compositionstart="isComposing = true"
+              @compositionend="isComposing = false"
+            ></textarea>
+            <button
+              v-if="!speaking"
+              type="button"
+              class="absolute right-[calc(7px*var(--pet-ui-scale,1))] bottom-[calc(7px*var(--pet-ui-scale,1))] flex size-[calc(26px*var(--pet-ui-scale,1))] cursor-pointer items-center justify-center rounded-full border-0 bg-white/10 text-white/85 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)] transition-[background-color,transform,color] hover:bg-white/20 hover:text-white active:scale-90 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-white/10"
+              :title="isSending ? t('game.dialog.stop') : undefined"
+              :disabled="!isInputEnabled && !isSending"
+              @click.stop="isSending ? stop() : send()"
+            >
+              <Square v-if="isSending" :size="12" fill="currentColor" />
+              <SendHorizontal v-else :size="15" />
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </Transition>
 
     <div class="mt-1 w-full" :style="{ maxHeight: 'var(--notify-h)' }">
       <PetNotification />
@@ -108,7 +104,12 @@ import { useDialogStatus } from "@/composables/chat/useDialogStatus";
 import { useTypeWriter } from "@/composables/ui/useTypeWriter";
 import { createCharRevealWriter } from "@/utils/typewriter/charReveal";
 import { charRevealCharHtml } from "@/utils/typewriter/charHtml";
-import { AVATAR_BAND_BASE } from "./constants";
+import {
+  CHAT_BAND_GAP_BASE,
+  CHAT_BOX_MIN_H_BASE,
+  CHAT_INSET_BASE,
+  CHAT_RADIUS_BASE,
+} from "./constants";
 import PetNotification from "./PetNotification.vue";
 import { SendHorizontal, Square } from "@lucide/vue";
 
@@ -134,12 +135,18 @@ const settingsStore = useSettingsStore();
 
 const scale = computed(() => settingsStore.pet?.scale || 1);
 const px = (base: number) => `${Math.round(base * scale.value)}px`;
-// 手稿：容器最小高度为头像圆框的一半
-const BOX_MIN_H = AVATAR_BAND_BASE / 2;
+const BOX_MIN_H = CHAT_BOX_MIN_H_BASE;
+const BOX_RADIUS = CHAT_RADIUS_BASE;
+const BOX_GAP = CHAT_BAND_GAP_BASE;
+const CHAT_INSET = CHAT_INSET_BASE;
 
 const playerName = computed(() => gameStore.userName);
+// 顶栏身份统一取镜像：说话态是台词的说话人，输入态主窗口已把身份切成玩家真名
+const displayName = computed(() => props.title?.trim() || playerName.value);
 
-const animClass = computed(() => (props.visible ? "dialog-enter" : ""));
+const boxEl = ref<HTMLDivElement | null>(null);
+// 点击穿透的命中区要贴着可见面板上报，而不是整条预留带
+const getBoxRect = () => boxEl.value?.getBoundingClientRect() ?? null;
 
 // --- 输入接线：与主界面 GameDialog 共用同一实现，发送桥接回主窗口 ---
 const {
@@ -198,10 +205,18 @@ const textRef = ref<HTMLElement | null>(null);
 
 const charReveal = createCharRevealWriter({ charHtml: charRevealCharHtml });
 
+// 正文超出上限时贴底跟随，否则最新字符一直在折叠区外；用户手动上翻就不再拽回去
+const followBottom = (el: HTMLElement) => {
+  if (el.scrollHeight - el.scrollTop - el.clientHeight < 24) el.scrollTop = el.scrollHeight;
+};
+
 const { startTyping, stopTyping, finishTyping, isTyping } = useTypeWriter(
   textRef,
   undefined,
-  charReveal.writeFn,
+  (el, text) => {
+    charReveal.writeFn(el, text);
+    followBottom(el);
+  },
 );
 
 const displayEmpty = ref(true);
@@ -217,7 +232,9 @@ const applyTextHeight = (line: string) => {
     return;
   }
   const clone = el.cloneNode(false) as HTMLDivElement;
-  clone.style.cssText = `position:fixed;left:-9999px;top:0;visibility:hidden;height:auto;overflow:visible;width:${el.clientWidth}px`;
+  // 按外框宽量、滚动条槽照常保留：克隆的换行宽度才与真实正文区逐字相同，
+  // 否则量出的高度会少一行，正文末尾被裁
+  clone.style.cssText = `position:fixed;left:-9999px;top:0;visibility:hidden;height:auto;overflow-y:scroll;width:${el.offsetWidth}px`;
   el.parentElement?.appendChild(clone);
   charReveal.renderInstant(clone, line);
   const measured = clone.offsetHeight;
@@ -243,16 +260,17 @@ const render = async (line: string, instant: boolean) => {
   const id = props.lineId;
 
   stopTyping();
-  if (textRef.value) {
-    textRef.value.innerHTML = "";
-    textRef.value.style.height = "0px";
-    void textRef.value.offsetHeight;
-  }
+  // 不清零高度：清零会让面板每句开头先塌回最小高再涨回来，
+  // 涨的过程中贴底跟随会把整段文字往上推，看起来就是抖动
+  if (textRef.value) textRef.value.innerHTML = "";
   charReveal.reset();
   applyTextHeight(line);
 
   if (instant) {
-    if (textRef.value) charReveal.renderInstant(textRef.value, line);
+    if (textRef.value) {
+      charReveal.renderInstant(textRef.value, line);
+      followBottom(textRef.value);
+    }
     displayEmpty.value = false;
     shownLine.value = line;
     emit("drained", id);
@@ -293,41 +311,51 @@ const focusInput = () => {
   void nextTick(() => textareaRef.value?.focus());
 };
 
-defineExpose({ isTyping, finishTyping, focusInput });
+defineExpose({ isTyping, finishTyping, focusInput, getBoxRect });
 </script>
 
 <style scoped>
-/* 浅蓝 + 重毛玻璃；双向渐变遮罩把玻璃边缘羽化，代替硬边框 */
+/* 面板底色：基色平铺，上下不再有明暗差；想更透就调低 --panel-alpha */
 .pet-chat-bg {
-  background: rgba(56, 152, 248, 0.12);
-  backdrop-filter: blur(28px) saturate(1.5);
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%),
-    linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
-  mask-image:
-    linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%),
-    linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
-  -webkit-mask-composite: destination-in;
-  mask-composite: intersect;
+  --panel-alpha: 0.84;
+  background:
+    linear-gradient(180deg, rgba(133, 190, 255, 0.07), rgba(133, 190, 255, 0) 62%),
+    rgba(15, 28, 51, var(--panel-alpha));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 0 0 1px rgba(133, 190, 255, 0.16);
 }
 
-.dialog-enter {
-  animation: dialog-in 300ms cubic-bezier(0, 0, 0.2, 1);
+/* 投影跟随面板圆角轮廓；变换锚点定在上沿，也就是头像底部 */
+.pet-chat-box {
+  transform-origin: top center;
+  filter: drop-shadow(0 6px 16px rgba(3, 8, 18, 0.45));
 }
 
-@keyframes dialog-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+/* 出入场：进场自头像底边向下展开，离场向上收回；预留带常驻，显隐不改窗口高度 */
+.chat-box-enter-active {
+  transition:
+    opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* 超长台词右侧细滚动条 */
+.chat-box-leave-active {
+  transition:
+    opacity 0.13s ease-in,
+    transform 0.16s cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+.chat-box-enter-from,
+.chat-box-leave-to {
+  opacity: 0;
+  transform: translateY(calc(-6px * var(--pet-ui-scale, 1))) scaleY(0.84);
+}
+
+/* 超长台词右侧细滚动条。槽位常驻：滚动条出现时正文宽度不变，逐字追加才不会整段重排。
+   底部垫 0.4em 接住单字符的下浮起点，避免它在滚动区里来回撑高 */
 .pet-dialog-scroll {
+  scrollbar-gutter: stable;
+  padding-bottom: 0.4em;
   scrollbar-width: thin;
   scrollbar-color: rgba(56, 189, 248, 0.4) transparent;
 }

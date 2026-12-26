@@ -22,8 +22,12 @@
       </div>
     </DragArea>
 
-    <!-- 对话/输入带：说话态显示台词，空闲悬停显示输入，其余收起 -->
-    <div ref="contentContainer" class="flex w-full shrink-0 flex-col items-center bg-transparent">
+    <!-- 对话/输入带：空闲态也常驻预留高度，鼠标在桌宠下方悬停即可召唤输入框 -->
+    <div
+      ref="contentContainer"
+      class="flex w-full shrink-0 flex-col items-center bg-transparent"
+      :style="{ minHeight: px(CHAT_BAND_MIN_H_BASE) }"
+    >
       <PetChatBox
         ref="chatBoxRef"
         :visible="speaking || showInput"
@@ -63,6 +67,7 @@ import { unlockAchievement } from "@/api/services/achievement";
 import { useFileDrop } from "../pet/useFileDrop";
 import {
   AVATAR_BAND_BASE,
+  CHAT_BAND_MIN_H_BASE,
   DIALOG_MAX_BASE,
   NOTIFICATION_MAX_BASE,
   PET_SPECTRUM_TOP_PAD_BASE,
@@ -263,7 +268,8 @@ const syncLayout = async () => {
   }
 };
 
-// 对话框正文上限 = 窗口下方工作区余量 - 盒内铭牌/情绪/留白；贴底时靠内部滚动
+// 对话框正文上限 = 窗口下方工作区余量 - 盒内铭牌行/分隔线/留白；贴底时靠内部滚动
+const CHAT_CHROME_H = 60;
 const dialogMaxHeight = computed(() => {
   const fallback = DIALOG_MAX_BASE * scale.value;
   if (!layoutReady) return fallback;
@@ -271,7 +277,7 @@ const dialogMaxHeight = computed(() => {
     workBottomCss.value -
     petTopCss.value -
     (PET_SPECTRUM_TOP_PAD_BASE + AVATAR_BAND_BASE) * scale.value;
-  return Math.max(60 * scale.value, Math.min(fallback, room - 70 * scale.value));
+  return Math.max(50 * scale.value, Math.min(fallback, room - CHAT_CHROME_H * scale.value));
 });
 
 // 内容带高度变化（打字机增高、状态切换、缩放）→ 上报窗口高度，顶边锚定不动。
@@ -365,18 +371,38 @@ const handleEsc = (event: KeyboardEvent) => {
 
 // --- 悬停态 ---
 // 桌面端用 Rust 全局鼠标广播（点击穿透开启后 DOM 指针事件停发）；
-// 无广播的环境退回 DOM 指针事件
-const syncHover = (x: number, y: number) => {
-  const inside = x >= 0 && y >= 0 && x <= window.innerWidth && y <= window.innerHeight;
-  hovered.value = inside;
-  if (!inside) escSuppressed.value = false;
-};
-const onDomPointer = () => {
+// 无广播的环境退回 DOM 指针事件。
+// 移出后延迟收起：面板淡出需要时间，鼠标擦边回来不该闪一下
+const HOVER_LEAVE_DELAY = 200;
+let hoverLeaveTimer: number | undefined;
+
+const markInside = () => {
+  if (hoverLeaveTimer !== undefined) {
+    window.clearTimeout(hoverLeaveTimer);
+    hoverLeaveTimer = undefined;
+  }
   hovered.value = true;
 };
+
+const markOutside = () => {
+  if (hoverLeaveTimer !== undefined) return;
+  hoverLeaveTimer = window.setTimeout(() => {
+    hoverLeaveTimer = undefined;
+    hovered.value = false;
+    escSuppressed.value = false;
+  }, HOVER_LEAVE_DELAY);
+};
+
+const syncHover = (x: number, y: number) => {
+  const inside = x >= 0 && y >= 0 && x <= window.innerWidth && y <= window.innerHeight;
+  if (inside) markInside();
+  else markOutside();
+};
+const onDomPointer = () => {
+  markInside();
+};
 const onDomLeave = () => {
-  hovered.value = false;
-  escSuppressed.value = false;
+  markOutside();
 };
 const stopDomHoverFallback = () => {
   window.removeEventListener("pointermove", onDomPointer);
@@ -393,9 +419,10 @@ const reportSolidRegions = () => {
     const r = avatarContainer.value.getBoundingClientRect();
     rects.push({ x: r.x, y: r.y, width: r.width, height: r.height });
   }
-  if (contentContainer.value && (speaking.value || showInput.value)) {
-    const r = contentContainer.value.getBoundingClientRect();
-    rects.push({ x: r.x - 8, y: r.y - 8, width: r.width + 16, height: r.height + 16 });
+  // 命中区跟面板实际轮廓走：预留带铺满整窗宽，整条上报会白占一块点击区
+  if (speaking.value || showInput.value) {
+    const r = chatBoxRef.value?.getBoxRect();
+    if (r) rects.push({ x: r.x - 8, y: r.y - 8, width: r.width + 16, height: r.height + 16 });
   }
   const rectsKey = JSON.stringify(rects);
   if (rectsKey === lastRectsKey) return;
@@ -474,6 +501,7 @@ onUnmounted(() => {
   if (hitTestInterval !== undefined) window.clearInterval(hitTestInterval);
   if (placementTimer !== undefined) window.clearTimeout(placementTimer);
   if (releaseTimer !== undefined) window.clearTimeout(releaseTimer);
+  if (hoverLeaveTimer !== undefined) window.clearTimeout(hoverLeaveTimer);
   resizeObserver?.disconnect();
   petAnimation.dispose();
 });
