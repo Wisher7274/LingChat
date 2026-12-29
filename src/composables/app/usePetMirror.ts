@@ -29,9 +29,16 @@ export function usePetMirror() {
 
   function sendMirror() {
     if (!isMainWindow || !uiStore.petMode) return;
-    const line = uiStore.showCharacterLine;
-    // 惰性发号：新句才推进序号，桌宠窗据此区分「这一句」与上一句
-    if (line.trim() !== "" && line !== lastMirroredLine) {
+    // 只镜像「主界面此刻还在显示的台词」：回到输入态时 GameDialog 已经把台词区清空，
+    // 而 store 里本轮末句还留着。照原样发出去会让桌宠窗一直挂着末句不收，
+    // 退出再进桌宠时更会从存储的镜像里把末句重新播种出来
+    const line = gameStore.currentStatus === "input" ? "" : uiStore.showCharacterLine;
+    // 惰性发号：新句才推进序号，桌宠窗据此区分「这一句」与上一句。
+    // 台词清空算一轮结束，记账一起清掉：否则下一轮首句只要与上一轮末句同文就拿不到新号，
+    // 桌宠窗会认为「这句已经在显示了」而整句丢弃
+    if (!line.trim()) {
+      lastMirroredLine = "";
+    } else if (line !== lastMirroredLine) {
       lastMirroredLine = line;
       currentLineId = ++lineSeq;
     }

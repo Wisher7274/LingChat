@@ -224,23 +224,42 @@ const shownLine = ref<string | null>(null);
 
 let renderToken = 0;
 
-const applyTextHeight = (line: string) => {
-  const el = textRef.value;
-  if (!el) return;
-  if (!line.trim()) {
+// 按外框宽量、滚动条槽照常保留：克隆的换行宽度才与真实正文区逐字相同，
+// 否则量出的高度会少一行，正文末尾被裁。克隆体直接铺字符 HTML，不借 charReveal：
+// 用它会改动打字机正在依赖的增量状态
+const measureLineHeight = (el: HTMLElement, line: string) => {
+  const clone = el.cloneNode(false) as HTMLDivElement;
+  clone.style.cssText = `position:fixed;left:-9999px;top:0;visibility:hidden;height:auto;overflow-y:scroll;width:${el.offsetWidth}px`;
+  let html = "";
+  for (let i = 0; i < line.length; i++) html += charRevealCharHtml(line.charAt(i), i, line, false);
+  clone.innerHTML = html;
+  el.parentElement?.appendChild(clone);
+  const measured = clone.offsetHeight;
+  clone.remove();
+  return measured;
+};
+
+// 面板由 v-show 控制，而本组件的 post watcher 比 v-show 的 updated 钩子先跑：
+// 两者同排进 post 回调队列且排序键相同，按入队顺序执行，watcher 在改 display 之前就被调起。
+// 于是「隐藏 → 显示」那一句量到的宽高全是 0，据此写死高度会把正文整段裁没
+// （表现为首句只有名字和情绪、对话框里却没有台词）。等一次 nextTick 再补量：
+// 那时 DOM 已经上屏，而浏览器还没绘制，不会有可见的中间态。
+const applyTextHeight = (el: HTMLElement, line: string, token: number) => {
+  if (line.trim() === "") {
     el.style.height = "0px";
     return;
   }
-  const clone = el.cloneNode(false) as HTMLDivElement;
-  // 按外框宽量、滚动条槽照常保留：克隆的换行宽度才与真实正文区逐字相同，
-  // 否则量出的高度会少一行，正文末尾被裁
-  clone.style.cssText = `position:fixed;left:-9999px;top:0;visibility:hidden;height:auto;overflow-y:scroll;width:${el.offsetWidth}px`;
-  el.parentElement?.appendChild(clone);
-  charReveal.renderInstant(clone, line);
-  const measured = clone.offsetHeight;
-  clone.remove();
-  charReveal.reset();
-  el.style.height = `${Math.min(measured, props.maxHeight)}px`;
+  if (el.offsetWidth) {
+    el.style.height = `${Math.min(measureLineHeight(el, line), props.maxHeight)}px`;
+    return;
+  }
+  void nextTick().then(() => {
+    if (token !== renderToken || textRef.value !== el || !el.offsetWidth) return;
+    const measured = measureLineHeight(el, line);
+    if (!measured) return;
+    el.style.height = `${Math.min(measured, props.maxHeight)}px`;
+    followBottom(el);
+  });
 };
 
 const clearDisplay = () => {
@@ -262,9 +281,11 @@ const render = async (line: string, instant: boolean) => {
   stopTyping();
   // 不清零高度：清零会让面板每句开头先塌回最小高再涨回来，
   // 涨的过程中贴底跟随会把整段文字往上推，看起来就是抖动
-  if (textRef.value) textRef.value.innerHTML = "";
+  if (textRef.value) {
+    textRef.value.innerHTML = "";
+    applyTextHeight(textRef.value, line, token);
+  }
   charReveal.reset();
-  applyTextHeight(line);
 
   if (instant) {
     if (textRef.value) {

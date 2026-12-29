@@ -95,14 +95,18 @@ const chatBoxRef = ref<InstanceType<typeof PetChatBox> | null>(null);
 const currentLineId = ref(0);
 const drainedLineId = ref(0);
 const mirrorQueueLength = ref(0);
-const instant = ref(true);
-let firstLineSeen = false;
+// 整句复现只给播种镜像用：那是「主窗口当前已经显示到哪」的快照，重播一遍反而和主界面脱节。
+// 实时镜像一律走正常打字机。
+const instant = ref(false);
+// 播种是异步读的，等它回来时实时镜像可能已经跑到前面了，此时旧快照必须作废
+let liveMirrorApplied = false;
 
-const applyMirror = async (m: PetMirror) => {
-  if (!firstLineSeen && m.line.trim()) {
-    firstLineSeen = true;
-    instant.value = true;
-  } else if (firstLineSeen) {
+const applyMirror = async (m: PetMirror, fromSeed = false) => {
+  if (fromSeed) {
+    if (liveMirrorApplied) return;
+    instant.value = m.line.trim() !== "";
+  } else {
+    liveMirrorApplied = true;
     instant.value = false;
   }
   gameStore.currentStatus = m.status as typeof gameStore.currentStatus;
@@ -139,7 +143,7 @@ const applyMirror = async (m: PetMirror) => {
 const seedMirror = async () => {
   try {
     const m = await invoke<PetMirror | null>("pet_get_mirror");
-    if (m) await applyMirror(m);
+    if (m) await applyMirror(m, true);
   } catch (error) {
     console.warn("读取桌宠镜像失败:", error);
   }
@@ -152,8 +156,8 @@ const resetForShown = async () => {
   lineDismissed.value = false;
   roundActive.value = false;
   escSuppressed.value = false;
-  firstLineSeen = false;
-  instant.value = true;
+  liveMirrorApplied = false;
+  instant.value = false;
   uiStore.showCharacterLine = "";
   uiStore.currentAvatarAudio = "None";
   await seedMirror();
