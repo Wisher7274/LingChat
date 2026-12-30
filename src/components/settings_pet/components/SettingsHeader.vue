@@ -4,7 +4,7 @@
     data-tauri-drag-region
   >
     <div class="pointer-events-none flex items-center gap-2.5">
-      <div class="h-5 w-1.5 skew-x-[-15deg] rounded-sm bg-sky-400"></div>
+      <div class="h-5 w-1.5 skew-x-[-15deg] rounded-sm bg-(--accent-color)"></div>
       <div class="flex items-baseline gap-2">
         <h1 class="m-0 text-[15px] font-bold tracking-wide text-(--ink)">
           Lingchat-Pal
@@ -12,7 +12,9 @@
             $t("pet.header.console")
           }}</span>
         </h1>
-        <p class="m-0 font-mono text-[9px] font-bold tracking-widest text-sky-500 uppercase">
+        <p
+          class="m-0 font-mono text-[9px] font-bold tracking-widest text-(--accent-color) uppercase"
+        >
           Configuration Panel
         </p>
       </div>

@@ -69,7 +69,7 @@
         <!-- 将原有的圆形 Anchor 换成同样风格的 Save 按钮 -->
         <button
           @click="saveSettings"
-          class="flex h-11 cursor-pointer items-center justify-center rounded-full border border-sky-300/70 bg-sky-500/90 px-6 text-sm font-bold text-white shadow-sm transition-all hover:bg-sky-400 hover:shadow-md active:scale-95"
+          class="flex h-11 cursor-pointer items-center justify-center rounded-full border border-transparent bg-(--accent-color) px-6 text-sm font-bold text-(--accent-on) shadow-sm transition-all hover:shadow-md hover:brightness-110 active:scale-95"
         >
           <Save class="mr-2 h-5 w-5" />
           {{ $t("pet.window.save") }}

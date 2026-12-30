@@ -43,8 +43,8 @@
           class="ml-auto flex cursor-pointer items-center gap-1 rounded-lg border px-4 py-2.5 text-xs font-bold transition-all active:scale-95"
           :class="
             isDarkMode
-              ? 'border-sky-400/30 bg-sky-500/15 text-sky-300 hover:bg-sky-500/25'
-              : 'border-sky-300/70 bg-sky-100/70 text-sky-600 hover:bg-sky-200/70'
+              ? 'border-(--accent-color)/35 bg-(--accent-color)/15 text-(--accent-color) hover:bg-(--accent-color)/25'
+              : 'border-(--accent-color)/50 bg-(--accent-color)/12 text-(--accent-color) hover:bg-(--accent-color)/20'
           "
         >
           <Cross class="h-3.5 w-3.5" />
@@ -128,7 +128,7 @@
               class="flex items-center gap-2 border-b pb-2"
               :class="isDarkMode ? 'border-sky-400/20' : 'border-sky-200/70'"
             >
-              <Zap class="h-4 w-4 text-sky-500" />
+              <Zap class="h-4 w-4 text-(--accent-color)" />
               <h3
                 class="font-mono text-xs font-bold tracking-widest uppercase"
                 :class="isDarkMode ? 'text-slate-300' : 'text-slate-600'"
@@ -156,7 +156,7 @@
               "
             >
               <!-- 优先级左侧强调线 -->
-              <div class="absolute top-0 left-0 h-full w-1 bg-sky-400 opacity-80"></div>
+              <div class="absolute top-0 left-0 h-full w-1 bg-(--accent-color) opacity-80"></div>
 
               <div class="flex min-w-0 flex-1 items-center gap-4 pl-2">
                 <button
@@ -164,12 +164,12 @@
                   class="group flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-all"
                   :class="
                     isDarkMode
-                      ? 'border-slate-500 hover:border-sky-400'
-                      : 'border-slate-300 hover:border-sky-500'
+                      ? 'border-slate-500 hover:border-(--accent-color)'
+                      : 'border-slate-300 hover:border-(--accent-color)'
                   "
                 >
                   <Check
-                    class="h-3 w-3 text-sky-500 opacity-0 transition-opacity group-hover:opacity-100"
+                    class="h-3 w-3 text-(--accent-color) opacity-0 transition-opacity group-hover:opacity-100"
                   />
                 </button>
 
@@ -188,7 +188,7 @@
                         class="h-2.5 w-2.5"
                         :class="
                           s <= todo.priority
-                            ? 'fill-sky-400 text-sky-400'
+                            ? 'fill-(--accent-color) text-(--accent-color)'
                             : isDarkMode
                               ? 'text-slate-600'
                               : 'text-slate-300'
@@ -205,7 +205,7 @@
                   <div
                     v-if="todo.deadline"
                     class="mt-1 flex items-center gap-1 font-mono text-[10px] font-bold"
-                    :class="isOverdue(todo) ? 'text-red-400' : 'text-sky-500'"
+                    :class="isOverdue(todo) ? 'text-red-400' : 'text-(--accent-color)'"
                   >
                     <CalendarClock class="h-3 w-3" />
                     <span>{{ formatDeadline(todo.deadline) }}</span>
@@ -301,7 +301,7 @@
             <!-- 任务状态侧边线 -->
             <div
               class="absolute top-0 left-0 h-full w-1"
-              :class="todo.completed ? 'bg-emerald-500' : 'bg-sky-400'"
+              :class="todo.completed ? 'bg-emerald-500' : 'bg-(--accent-color)'"
             ></div>
 
             <div class="flex min-w-0 flex-1 items-center gap-4 pl-2">
@@ -313,8 +313,8 @@
                   todo.completed
                     ? 'border-emerald-500 bg-emerald-500'
                     : isDarkMode
-                      ? 'border-slate-500 hover:border-sky-400'
-                      : 'border-slate-300 hover:border-sky-500'
+                      ? 'border-slate-500 hover:border-(--accent-color)'
+                      : 'border-slate-300 hover:border-(--accent-color)'
                 "
               >
                 <Check v-if="todo.completed" class="h-3 w-3 text-white" />
@@ -337,7 +337,7 @@
                     class="h-2.5 w-2.5"
                     :class="
                       s <= todo.priority
-                        ? 'fill-sky-400 text-sky-400'
+                        ? 'fill-(--accent-color) text-(--accent-color)'
                         : isDarkMode
                           ? 'text-slate-600'
                           : 'text-slate-300'
@@ -347,7 +347,7 @@
                 <div
                   v-if="todo.deadline"
                   class="mt-1 flex items-center gap-1 font-mono text-[10px] font-bold"
-                  :class="isOverdue(todo) ? 'text-red-400' : 'text-sky-500'"
+                  :class="isOverdue(todo) ? 'text-red-400' : 'text-(--accent-color)'"
                 >
                   <CalendarClock class="h-3 w-3" />
                   <span>{{ formatDeadline(todo.deadline) }}</span>
@@ -424,7 +424,7 @@
                   class="h-5 w-5"
                   :class="
                     s <= formData.priority
-                      ? 'fill-sky-400 text-sky-400'
+                      ? 'fill-(--accent-color) text-(--accent-color)'
                       : isDarkMode
                         ? 'text-slate-600'
                         : 'text-slate-300'
