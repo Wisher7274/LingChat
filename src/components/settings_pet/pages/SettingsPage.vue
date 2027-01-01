@@ -13,12 +13,12 @@
         @closeWindow="closeWindow"
       />
 
-      <nav class="flex shrink-0 gap-1 border-b border-(--rule) px-2.5 pt-2 pb-2">
+      <nav class="flex shrink-0 gap-1 border-b border-(--rule) px-3 pt-1.5 pb-2">
         <button
           v-for="tab in tabs"
           :key="tab.key"
           type="button"
-          class="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-1 py-2 text-[13px] font-medium text-(--muted) transition-all duration-200 hover:bg-(--slip) hover:text-(--ink) active:scale-[0.97]"
+          class="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] font-medium text-(--muted) transition-all duration-200 hover:bg-(--slip) hover:text-(--ink) active:scale-[0.97]"
           :class="
             activeTab === tab.key
               ? 'bg-(--stage-accent)/12 font-semibold text-(--stage-accent) shadow-sm'
@@ -26,7 +26,7 @@
           "
           @click="activeTab = tab.key"
         >
-          <component :is="tab.icon" :size="14" class="shrink-0" />
+          <component :is="tab.icon" :size="13" class="shrink-0" />
           <span class="truncate">{{ tab.label }}</span>
         </button>
       </nav>
@@ -36,7 +36,7 @@
           <section
             v-if="activeTab !== 'interaction'"
             key="scroll"
-            class="pet-settings-body min-h-0 flex-1 overflow-y-auto scroll-smooth p-4"
+            class="pet-settings-body min-h-0 flex-1 overflow-y-auto scroll-smooth p-3.5"
           >
             <PetTab
               v-if="activeTab === 'pet'"
